@@ -9,14 +9,15 @@ A macOS water tracker with menu bar logging, an interactive widget, and a Claude
 Early stage. What exists today:
 
 - The widget spec contract: [schema](spec/schema.json), six [presets](spec/presets), and 39 shared [validation vectors](spec/vectors.json).
-- A Python backend in [backend/](backend): spec validator, hydration math and formatting, text bindings, a deterministic mock provider, a rate limiter, a FastAPI app and a CLI (`droplet-api validate`, `serve`).
-- Hand-calculated [hydration vectors](spec/hydration_vectors.json) and [formula docs](docs/formulas.md).
+- A Python backend in [backend/](backend): validator, hydration math, bindings, mock provider, a Claude provider with one repair attempt, rate limiter, FastAPI app and CLI.
+- The Swift package [DropletCore](Packages/DropletCore): goal and unit math, formatting, day keys, streaks and reminder pacing, with XCTest tests. It has not been compiled yet; CI is its first build.
+- [tools/independent_check.py](tools/independent_check.py) recomputes the worked examples without importing the package. It reported no mismatches.
 
-What does not exist yet: the Swift package, the macOS app, the widget extension, the Claude provider, the SVG preview renderer and gallery. The Python tests that do not need FastAPI pass locally (95 tests); the HTTP tests and the CI workflow have not been run yet.
+Not built yet: the macOS app, widget extension, Widget Studio, the SVG preview renderer and gallery, the file store and the Swift spec validator. The Claude provider has only been tested against a fake transport, never against the live API.
 
 ## What it is
 
-WidgetEz lets you log water from the menu bar and from an interactive macOS widget. A planned widget creator turns a text prompt into a widget layout using Claude. The layout is a JSON spec checked against an allow-list, so generated output is data, never code.
+WidgetEz lets you log water from the menu bar and from an interactive macOS widget. A widget creator turns a text prompt into a widget layout using Claude. The layout is a JSON spec checked against an allow-list, so generated output is data, never code.
 
 ## Why widgets are specs, not code
 
@@ -28,27 +29,27 @@ WidgetKit cannot run generated code. An allow-listed JSON spec is safe to accept
 cd backend
 pip install -e ".[dev]"
 droplet-api validate ../spec/presets/classic-ring.json
-droplet-api serve   # http://127.0.0.1:8787, mock provider
+droplet-api serve --provider mock    # http://127.0.0.1:8787
+ANTHROPIC_API_KEY=... droplet-api serve --provider claude
 pytest
 ```
 
-Endpoints: `GET /healthz`, `POST /v1/widgets/validate`, `POST /v1/widgets/generate`. Requests are limited to 20 per minute per client. Prompts are not logged or stored.
+Endpoints: `GET /healthz`, `POST /v1/widgets/validate`, `POST /v1/widgets/generate`. Requests are limited to 20 per minute per client. Prompts and specs are never logged or stored. With the Claude provider, the prompt text is sent to Anthropic.
 
 ## How the goal is computed
 
-See [docs/formulas.md](docs/formulas.md). In short: `weightKg x 35 + activityMinutes x 12`, rounded up to the next 50 ml, clamped to 1000-6000 ml, unless you set an override.
+See [docs/formulas.md](docs/formulas.md): `weightKg x 35 + activityMinutes x 12`, rounded up to the next 50 ml, clamped to 1000-6000 ml, unless you set an override.
 
-## Widget spec
+## More
 
-See [spec/README.md](spec/README.md). The JSON Schema covers structure; depth, node count and binding checks live in the code validator.
-
-## Privacy
-
-Planned design: tracking data stays on your Mac in the shared App Group container. The only network call is the optional widget generation request, which would send your prompt text to Anthropic once the Claude provider exists. No analytics. See [SECURITY.md](SECURITY.md).
+- [Architecture](docs/architecture.md) and [decisions](docs/decisions.md)
+- [Widget spec](spec/README.md)
+- [Security and responsible use](SECURITY.md)
+- [Contributing](CONTRIBUTING.md)
 
 ## Roadmap
 
-Swift package and macOS app, widget extension, Claude provider with a repair attempt, SVG preview gallery, iCloud sync, iOS companion, HealthKit export, per-day goal history.
+macOS app and widget extension, Widget Studio, SVG preview gallery, iCloud sync, iOS companion, HealthKit export, per-day goal history.
 
 ## License
 

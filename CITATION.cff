@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: If you use this software, please cite it.
+title: WidgetEz
+type: software
+authors:
+  - family-names: Vasilescu
+    given-names: Kevin-Ayan-Andrei
+repository-code: https://github.com/kevin-vasilescu/WidgetEz
+license: MIT
+version: 0.1.0
