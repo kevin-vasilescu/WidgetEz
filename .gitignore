@@ -1,0 +1,15 @@
+*.xcodeproj
+DerivedData/
+Local.xcconfig
+.build/
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+*.egg-info/
+dist/
+.DS_Store
+.agent/

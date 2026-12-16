@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "name": "Minimal number",
+  "family": "small",
+  "background": "background",
+  "root": {
+    "type": "vstack",
+    "spacing": 4,
+    "align": "leading",
+    "children": [
+      {"type": "text", "text": "{{intake}}", "style": "number", "color": "primary", "weight": "bold"},
+      {"type": "text", "text": "of {{goal}}", "style": "caption", "color": "secondary"}
+    ]
+  }
+}

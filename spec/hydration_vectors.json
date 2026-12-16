@@ -1,0 +1,40 @@
+{
+  "note": "Hand-calculated expectations. Derived by hand, not from any implementation.",
+  "goal": [
+    {"weightKg": 70, "activityMinutes": 0, "expected": 2450},
+    {"weightKg": 70, "activityMinutes": 45, "expected": 3000},
+    {"weightKg": 72.5, "activityMinutes": 0, "expected": 2550},
+    {"weightKg": 60, "activityMinutes": 0, "expected": 2100},
+    {"weightKg": 20, "activityMinutes": 0, "expected": 1000},
+    {"weightKg": 200, "activityMinutes": 0, "expected": 6000}
+  ],
+  "ozToMl": [
+    {"floz": 8, "expected": 237},
+    {"floz": 12, "expected": 355},
+    {"floz": 16, "expected": 473}
+  ],
+  "formatMetric": [
+    {"ml": 0, "expected": "0 ml"},
+    {"ml": 800, "expected": "800 ml"},
+    {"ml": 999, "expected": "999 ml"},
+    {"ml": 1000, "expected": "1 L"},
+    {"ml": 1225, "expected": "1.23 L"},
+    {"ml": 1500, "expected": "1.5 L"},
+    {"ml": 2000, "expected": "2 L"},
+    {"ml": 2450, "expected": "2.45 L"}
+  ],
+  "formatImperial": [
+    {"ml": 0, "expected": "0 fl oz"},
+    {"ml": 30, "expected": "1 fl oz"},
+    {"ml": 250, "expected": "8.5 fl oz"},
+    {"ml": 500, "expected": "16.9 fl oz"},
+    {"ml": 1225, "expected": "41.4 fl oz"},
+    {"ml": 2450, "expected": "82.8 fl oz"}
+  ],
+  "progress": [
+    {"intake": 1225, "goal": 2450, "progress": 0.5, "percent": "50%", "remaining": 1225},
+    {"intake": 800, "goal": 2450, "percent": "33%"},
+    {"intake": 2700, "goal": 2450, "progress": 1.0, "percent": "110%", "remaining": 0},
+    {"intake": 100, "goal": 0, "progress": 0, "percent": "0%"}
+  ]
+}

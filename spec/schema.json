@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WidgetEz widget spec v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "name", "family", "background", "root"],
+  "properties": {
+    "schema": {"const": 1},
+    "name": {"type": "string", "minLength": 1, "maxLength": 40},
+    "family": {"enum": ["small", "medium", "large"]},
+    "background": {"$ref": "#/$defs/color"},
+    "root": {"$ref": "#/$defs/node"}
+  },
+  "$defs": {
+    "color": {
+      "type": "string",
+      "pattern": "^(primary|secondary|accent|water|success|warning|background|surface|track|#[0-9A-Fa-f]{6})$"
+    },
+    "value": {
+      "oneOf": [
+        {"const": "progress"},
+        {"type": "number", "minimum": 0, "maximum": 1}
+      ]
+    },
+    "align": {"enum": ["leading", "center", "trailing"]},
+    "node": {
+      "oneOf": [
+        {
+          "type": "object", "additionalProperties": false, "required": ["type", "text"],
+          "properties": {
+            "type": {"const": "text"},
+            "text": {"type": "string", "maxLength": 60},
+            "style": {"enum": ["title", "headline", "body", "caption", "number"]},
+            "color": {"$ref": "#/$defs/color"},
+            "weight": {"enum": ["regular", "medium", "bold"]},
+            "align": {"$ref": "#/$defs/align"}
+          }
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["type", "value"],
+          "properties": {
+            "type": {"const": "ring"},
+            "value": {"$ref": "#/$defs/value"},
+            "thickness": {"type": "number", "minimum": 2, "maximum": 24},
+            "color": {"$ref": "#/$defs/color"},
+            "track": {"$ref": "#/$defs/color"},
+            "child": {"$ref": "#/$defs/node"}
+          }
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["type", "value"],
+          "properties": {
+            "type": {"const": "bar"},
+            "value": {"$ref": "#/$defs/value"},
+            "height": {"type": "number", "minimum": 4, "maximum": 40},
+            "color": {"$ref": "#/$defs/color"},
+            "track": {"$ref": "#/$defs/color"}
+          }
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["type", "symbol"],
+          "properties": {
+            "type": {"const": "icon"},
+            "symbol": {"enum": ["drop", "drop.fill", "flame.fill", "star.fill", "checkmark.circle.fill", "plus.circle.fill", "cup.and.saucer.fill", "figure.walk", "heart.fill", "sun.max.fill", "moon.fill", "bolt.fill"]},
+            "size": {"type": "number", "minimum": 8, "maximum": 64},
+            "color": {"$ref": "#/$defs/color"}
+          }
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["type", "children"],
+          "properties": {
+            "type": {"enum": ["vstack", "hstack"]},
+            "children": {"type": "array", "minItems": 1, "maxItems": 8, "items": {"$ref": "#/$defs/node"}},
+            "spacing": {"type": "number", "minimum": 0, "maximum": 32},
+            "align": {"$ref": "#/$defs/align"}
+          }
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["type"],
+          "properties": {"type": {"const": "spacer"}}
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["type", "action", "child"],
+          "properties": {
+            "type": {"const": "button"},
+            "action": {"enum": ["log_small", "log_glass", "log_large", "undo"]},
+            "child": {"$ref": "#/$defs/node"}
+          }
+        }
+      ]
+    }
+  }
+}

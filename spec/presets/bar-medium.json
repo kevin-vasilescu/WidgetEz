@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "name": "Progress bar",
+  "family": "medium",
+  "background": "surface",
+  "root": {
+    "type": "vstack",
+    "spacing": 8,
+    "align": "leading",
+    "children": [
+      {"type": "text", "text": "{{intake}} of {{goal}}", "style": "headline", "color": "primary"},
+      {"type": "bar", "value": "progress", "height": 16, "color": "water", "track": "track"},
+      {"type": "text", "text": "{{remaining}} to go", "style": "caption", "color": "secondary"}
+    ]
+  }
+}
