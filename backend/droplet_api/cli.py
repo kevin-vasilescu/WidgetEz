@@ -26,12 +26,18 @@ def _validate_file(path: Path) -> int:
     return 0
 
 
-def _serve(host: str, port: int) -> int:
+def _serve(host: str, port: int, choice: str) -> int:
     import uvicorn
 
+    from droplet_api.providers import ProviderError, make_provider
     from droplet_api.server import create_app
 
-    uvicorn.run(create_app(), host=host, port=port, log_level="warning")
+    try:
+        provider = make_provider(choice)
+    except ProviderError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    uvicorn.run(create_app(provider), host=host, port=port, log_level="warning")
     return 0
 
 
@@ -40,9 +46,10 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="droplet-api")
     parser.add_argument("--version", action="version", version=f"droplet-api {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
-    serve = sub.add_parser("serve", help="run the HTTP API with the mock provider")
+    serve = sub.add_parser("serve", help="run the HTTP API")
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--port", type=int, default=8787)
+    serve.add_argument("--provider", choices=["auto", "mock", "claude"], default="auto")
     check = sub.add_parser("validate", help="validate a widget spec file")
     check.add_argument("file", type=Path)
     try:
@@ -50,5 +57,5 @@ def main(argv: list[str] | None = None) -> int:
     except SystemExit as exc:
         return int(exc.code) if isinstance(exc.code, int) else 2
     if args.command == "serve":
-        return _serve(args.host, args.port)
+        return _serve(args.host, args.port, args.provider)
     return _validate_file(args.file)

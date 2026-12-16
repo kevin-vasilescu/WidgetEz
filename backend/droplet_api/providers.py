@@ -1,10 +1,16 @@
-"""Widget spec providers. Only the deterministic mock provider is implemented."""
+"""Widget spec providers: the deterministic mock and the provider factory."""
 
 from __future__ import annotations
 
 import json
+import os
+from collections.abc import Mapping
 from importlib import resources
 from typing import Any, Protocol
+
+
+class ProviderError(Exception):
+    """Raised when a provider cannot produce a reply (network or API failure)."""
 
 
 class Provider(Protocol):
@@ -12,8 +18,10 @@ class Provider(Protocol):
 
     name: str
 
-    def generate(self, prompt: str, family: str) -> dict[str, Any]:
-        """Return a candidate spec for the prompt."""
+    def generate(
+        self, prompt: str, family: str, feedback: list[dict[str, str]] | None = None
+    ) -> dict[str, Any]:
+        """Return a candidate spec for the prompt; feedback lists errors from a rejected try."""
         ...
 
 
@@ -30,7 +38,9 @@ class MockProvider:
 
     name = "mock"
 
-    def generate(self, prompt: str, family: str) -> dict[str, Any]:
+    def generate(
+        self, prompt: str, family: str, feedback: list[dict[str, str]] | None = None
+    ) -> dict[str, Any]:
         """Pick a preset by keyword and rename it from the prompt."""
         text = prompt.lower()
         if "minimal" in text or "number" in text:
@@ -42,3 +52,22 @@ class MockProvider:
         spec = load_preset(preset_id)
         spec["name"] = prompt.strip()[:40].strip().capitalize() or spec["name"]
         return spec
+
+
+def make_provider(choice: str, env: Mapping[str, str] | None = None) -> Provider:
+    """Build a provider by name: "mock", "claude" or "auto" (claude when a key is set).
+
+    Raises:
+        ProviderError: If "claude" is requested without ANTHROPIC_API_KEY.
+    """
+    from droplet_api.claude import ClaudeProvider
+
+    environ = os.environ if env is None else env
+    key = environ.get("ANTHROPIC_API_KEY", "")
+    if choice == "auto":
+        choice = "claude" if key else "mock"
+    if choice == "claude":
+        if not key:
+            raise ProviderError("ANTHROPIC_API_KEY is not set")
+        return ClaudeProvider(key, environ.get("DROPLET_MODEL") or None)
+    return MockProvider()

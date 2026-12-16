@@ -9,7 +9,8 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, Response
 
 from droplet_api import __version__
-from droplet_api.providers import MockProvider, Provider
+from droplet_api.generate import Generated, generate_spec
+from droplet_api.providers import MockProvider, Provider, ProviderError
 from droplet_api.ratelimit import RateLimiter
 from droplet_api.validator import FAMILIES, validate
 
@@ -61,10 +62,12 @@ def create_app(provider: Provider | None = None, limiter: RateLimiter | None = N
         family = body.get("family", "medium")
         if family not in FAMILIES:
             return _errors("E_FAMILY", "family", "family must be small, medium or large")
-        spec = active.generate(prompt, family)
-        errors = validate(spec)
-        if errors:
-            return JSONResponse({"errors": [e.as_dict() for e in errors]}, status_code=422)
-        return {"spec": spec, "provider": active.name, "attempts": 1}
+        try:
+            result = generate_spec(active, prompt, family)
+        except ProviderError:
+            return JSONResponse({"detail": "provider unavailable"}, status_code=502)
+        if isinstance(result, Generated):
+            return {"spec": result.spec, "provider": active.name, "attempts": result.attempts}
+        return JSONResponse({"errors": [e.as_dict() for e in result.errors]}, status_code=422)
 
     return app
