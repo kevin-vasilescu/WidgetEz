@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "name": "Classic ring",
+  "family": "small",
+  "background": "surface",
+  "root": {
+    "type": "ring",
+    "value": "progress",
+    "thickness": 12,
+    "color": "water",
+    "track": "track",
+    "child": {
+      "type": "vstack",
+      "spacing": 2,
+      "align": "center",
+      "children": [
+        {"type": "text", "text": "{{percent}}", "style": "number", "color": "primary"},
+        {"type": "text", "text": "{{intake}}", "style": "caption", "color": "secondary"}
+      ]
+    }
+  }
+}
