@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "name": "Streak focus",
+  "family": "medium",
+  "background": "surface",
+  "root": {
+    "type": "hstack",
+    "spacing": 12,
+    "align": "center",
+    "children": [
+      {"type": "icon", "symbol": "flame.fill", "size": 36, "color": "warning"},
+      {
+        "type": "vstack",
+        "spacing": 2,
+        "align": "leading",
+        "children": [
+          {"type": "text", "text": "{{streak}}", "style": "number", "color": "primary", "weight": "bold"},
+          {"type": "text", "text": "day streak", "style": "caption", "color": "secondary"}
+        ]
+      },
+      {"type": "spacer"},
+      {
+        "type": "vstack",
+        "spacing": 2,
+        "align": "trailing",
+        "children": [
+          {"type": "text", "text": "{{percent}}", "style": "headline", "color": "water"},
+          {"type": "text", "text": "{{intake}}", "style": "caption", "color": "secondary"}
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "name": "Dashboard",
+  "family": "large",
+  "background": "surface",
+  "root": {
+    "type": "vstack",
+    "spacing": 12,
+    "align": "center",
+    "children": [
+      {
+        "type": "hstack",
+        "children": [
+          {"type": "text", "text": "Today", "style": "title", "color": "primary"},
+          {"type": "spacer"},
+          {"type": "icon", "symbol": "drop.fill", "size": 24, "color": "water"}
+        ]
+      },
+      {
+        "type": "ring",
+        "value": "progress",
+        "thickness": 16,
+        "color": "water",
+        "track": "track",
+        "child": {"type": "text", "text": "{{percent}}", "style": "number", "color": "primary"}
+      },
+      {"type": "text", "text": "{{intake}} of {{goal}}", "style": "headline", "color": "primary"},
+      {"type": "bar", "value": "progress", "height": 12, "color": "water", "track": "track"},
+      {
+        "type": "hstack",
+        "spacing": 24,
+        "children": [
+          {
+            "type": "vstack",
+            "children": [
+              {"type": "text", "text": "{{streak}}", "style": "headline", "color": "primary"},
+              {"type": "text", "text": "day streak", "style": "caption", "color": "secondary"}
+            ]
+          },
+          {
+            "type": "vstack",
+            "children": [
+              {"type": "text", "text": "{{glasses}}", "style": "headline", "color": "primary"},
+              {"type": "text", "text": "entries today", "style": "caption", "color": "secondary"}
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

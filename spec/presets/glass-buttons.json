@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "name": "Glass buttons",
+  "family": "medium",
+  "background": "surface",
+  "root": {
+    "type": "vstack",
+    "spacing": 8,
+    "align": "leading",
+    "children": [
+      {"type": "text", "text": "{{intake}} of {{goal}}", "style": "headline", "color": "primary"},
+      {"type": "bar", "value": "progress", "height": 10, "color": "water", "track": "track"},
+      {
+        "type": "hstack",
+        "spacing": 8,
+        "children": [
+          {"type": "button", "action": "log_small", "child": {"type": "text", "text": "Small", "style": "body", "color": "accent"}},
+          {"type": "button", "action": "log_glass", "child": {"type": "text", "text": "Glass", "style": "body", "color": "accent"}},
+          {"type": "button", "action": "log_large", "child": {"type": "text", "text": "Large", "style": "body", "color": "accent"}},
+          {"type": "button", "action": "undo", "child": {"type": "icon", "symbol": "figure.walk", "size": 16, "color": "secondary"}}
+        ]
+      }
+    ]
+  }
+}
