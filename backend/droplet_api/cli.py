@@ -45,6 +45,14 @@ def _render(args: argparse.Namespace) -> int:
     return 0
 
 
+def _gallery(out: Path) -> int:
+    from droplet_api.gallery import build_gallery
+
+    names = build_gallery(out)
+    print(f"wrote {len(names)} files")
+    return 0
+
+
 def _serve(host: str, port: int, choice: str) -> int:
     import uvicorn
 
@@ -75,6 +83,8 @@ def main(argv: list[str] | None = None) -> int:
     render.add_argument("--units", choices=["metric", "imperial"], default="metric")
     render.add_argument("--theme", choices=["light", "dark"], default="light")
     render.add_argument("--out", type=Path, required=True)
+    gallery = sub.add_parser("gallery", help="write the preview gallery for all presets")
+    gallery.add_argument("--out", type=Path, required=True)
     check = sub.add_parser("validate", help="validate a widget spec file")
     check.add_argument("file", type=Path)
     try:
@@ -83,6 +93,8 @@ def main(argv: list[str] | None = None) -> int:
         return int(exc.code) if isinstance(exc.code, int) else 2
     if args.command == "serve":
         return _serve(args.host, args.port, args.provider)
+    if args.command == "gallery":
+        return _gallery(args.out)
     if args.command == "render":
         return _render(args)
     return _validate_file(args.file)
