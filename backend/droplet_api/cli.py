@@ -26,6 +26,25 @@ def _validate_file(path: Path) -> int:
     return 0
 
 
+def _render(args: argparse.Namespace) -> int:
+    from droplet_api.render import render_svg
+
+    try:
+        spec = json.loads(args.file.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        print(f"error: cannot read {args.file.name}: {exc}", file=sys.stderr)
+        return 1
+    errors = validate(spec)
+    if errors:
+        for error in errors:
+            print(f"{error.code} {error.path}: {error.message}", file=sys.stderr)
+        return 1
+    svg = render_svg(spec, args.state, args.units, args.theme)
+    args.out.write_text(svg, encoding="utf-8", newline="\n")
+    print(f"wrote {args.out.name}")
+    return 0
+
+
 def _serve(host: str, port: int, choice: str) -> int:
     import uvicorn
 
@@ -50,6 +69,12 @@ def main(argv: list[str] | None = None) -> int:
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--port", type=int, default=8787)
     serve.add_argument("--provider", choices=["auto", "mock", "claude"], default="auto")
+    render = sub.add_parser("render", help="render a widget spec to an SVG preview")
+    render.add_argument("file", type=Path)
+    render.add_argument("--state", choices=["half", "empty", "done"], default="half")
+    render.add_argument("--units", choices=["metric", "imperial"], default="metric")
+    render.add_argument("--theme", choices=["light", "dark"], default="light")
+    render.add_argument("--out", type=Path, required=True)
     check = sub.add_parser("validate", help="validate a widget spec file")
     check.add_argument("file", type=Path)
     try:
@@ -58,4 +83,6 @@ def main(argv: list[str] | None = None) -> int:
         return int(exc.code) if isinstance(exc.code, int) else 2
     if args.command == "serve":
         return _serve(args.host, args.port, args.provider)
+    if args.command == "render":
+        return _render(args)
     return _validate_file(args.file)
