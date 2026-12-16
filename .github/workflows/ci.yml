@@ -9,6 +9,14 @@ permissions:
   contents: read
 
 jobs:
+  core:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Swift tests
+        run: swift test
+        working-directory: Packages/DropletCore
+
   backend:
     runs-on: ubuntu-latest
     strategy:
@@ -25,7 +33,6 @@ jobs:
         run: ruff check backend
       - name: Types
         run: mypy --strict backend/droplet_api
-        working-directory: .
       - name: Test
         run: pytest --cov=droplet_api --cov-report=term-missing
         working-directory: backend
