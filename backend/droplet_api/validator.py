@@ -200,7 +200,7 @@ def _node(ctx: _Ctx, node: Any, path: str, depth: int) -> None:
         here = _join(path, "action")
         if "action" not in node:
             ctx.add("E_REQUIRED", here, "action is required")
-        elif node["action"] not in ACTIONS:
+        elif not isinstance(node["action"], str) or node["action"] not in ACTIONS:
             ctx.add("E_ACTION", here, "action is not in the allow-list")
         _child(ctx, node, path, depth, required=True)
 
